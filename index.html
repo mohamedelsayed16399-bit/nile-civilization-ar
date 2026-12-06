@@ -37,6 +37,8 @@ html,body{margin:0;height:100%;background:#1b1410;color:#f5e6c8;font-family:"Seg
 #modal button{background:#c9a24b;color:#2a1d10;border:0;border-radius:8px;padding:8px 14px;font-family:inherit;font-weight:bold;margin:4px 2px}
 .bar{height:8px;background:#1b1410;border-radius:4px;overflow:hidden;margin-top:3px}
 .bar i{display:block;height:100%;background:#7bc96f}
+#ls-tools{position:fixed;right:6px;bottom:calc(var(--bh,80px) + 8px);z-index:6;display:flex;gap:4px}
+#ls-tools button,#ls-tools label{background:#3b2a17cc;color:#fff;border:1px solid #c9a24b;border-radius:6px;padding:5px 9px;font-size:14px;font-family:inherit;cursor:pointer}
 </style>
 </head>
 <body>
@@ -49,7 +51,7 @@ html,body{margin:0;height:100%;background:#1b1410;color:#f5e6c8;font-family:"Seg
 <div id="modal"><div class="box" id="mbox"></div></div>
 <script src="game.js"></script><script src="feat.js"></script>
 <!-- muse-fix: localStorage export/import -->
-<div style="margin:12px;text-align:center">
+<div id="ls-tools">
  <button onclick="museExportLS()">تصدير البيانات</button>
  <label style="cursor:pointer">استيراد <input type="file" accept=".json" style="display:none" onchange="museImportLS(this)"></label>
 </div>
