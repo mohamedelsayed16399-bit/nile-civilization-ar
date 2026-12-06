@@ -2,6 +2,12 @@
 /* ============ حضارة النيل ============ */
 window.__errors=[];
 window.addEventListener('error',e=>window.__errors.push(String(e.message)));
+const safeLS=(()=>{const mem={};let real=null;try{real=window.localStorage;real.setItem('__t','1');real.removeItem('__t');}catch(e){real=null;}
+return{getItem(k){try{return real?real.getItem(k):(k in mem?mem[k]:null)}catch(e){return k in mem?mem[k]:null}},
+setItem(k,v){try{if(real)real.setItem(k,String(v));else mem[k]=String(v)}catch(e){mem[k]=String(v)}},
+removeItem(k){try{if(real)real.removeItem(k)}catch(e){}delete mem[k]},
+get length(){try{return real?real.length:Object.keys(mem).length}catch(e){return Object.keys(mem).length}},
+key(i){try{return real?real.key(i):(Object.keys(mem)[i]||null)}catch(e){return Object.keys(mem)[i]||null}}};})();
 const W=44,H=44,T=34;
 const SAVE='nile-civ-v70';
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -342,9 +348,9 @@ const WINS=[
 function checkWin(){S.won=S.won||{};for(const w of WINS)if(!S.won[w.id]&&w.c()){S.won[w.id]=1;hist(w.t);sfx('win');showModal('<h2>🏆 '+w.t+'!</h2><p>حققت: '+w.d+'<br>نقاطك: <b>'+S.score+'</b> في '+S.day+' يوم.</p><button onclick="closeModal()">أكمل اللعب</button>')}}
 function curQuest(){return QUESTS.find(x=>!(S.q&&S.q[x.id]))}
 let AC=null,muted=false;
-let musicT=null,musicOn=localStorage.getItem('nile-music')!=='0';
-let fontScale=+(localStorage.getItem('nile-font')||100);
-function setFont(d){fontScale=Math.max(80,Math.min(140,fontScale+d*10));localStorage.setItem('nile-font',fontScale);document.documentElement.style.fontSize=(fontScale/100*16)+'px';document.getElementById('panel').style.fontSize=(fontScale/100)+'em';toast('حجم الخط '+fontScale+'%')}
+let musicT=null,musicOn=safeLS.getItem('nile-music')!=='0';
+let fontScale=+(safeLS.getItem('nile-font')||100);
+function setFont(d){fontScale=Math.max(80,Math.min(140,fontScale+d*10));safeLS.setItem('nile-font',fontScale);document.documentElement.style.fontSize=(fontScale/100*16)+'px';document.getElementById('panel').style.fontSize=(fontScale/100)+'em';toast('حجم الخط '+fontScale+'%')}
 const ERASC=[[293.7,329.6,370,440,493.9,587.3],[261.6,293.7,311.1,392,415.3,523.3],[220,246.9,261.6,329.6,349.2,440],[293.7,311.1,392,440,466.2,587.3],[329.6,370,415.3,493.9,554.4,659.3],[261.6,329.6,392,493.9,523.3,659.3]];
 let ambN=null,ambG=null;
 function startMusic(){
@@ -1425,18 +1431,18 @@ function showBattle(nm,my,th,win,resHtml){
   }
   requestAnimationFrame(f);
 }
-function save(){try{const si=document.getElementById('sv');if(si){si.style.opacity=1;setTimeout(()=>si.style.opacity=0,900)}const o=JSON.parse(JSON.stringify(S));localStorage.setItem(SAVE,JSON.stringify(o))}catch(e){}}
-function load(){try{const s=localStorage.getItem(SAVE);if(!s)return false;S=JSON.parse(s);if(!S.tiles||S.tiles.length!==W*H)return false;rnd=mulberry((S.seed||1)+S.day);S.lastEra=era();return true}catch(e){return false}}
-function dynCount(){return +(localStorage.getItem('nile-dyn')||0)}
+function save(){try{const si=document.getElementById('sv');if(si){si.style.opacity=1;setTimeout(()=>si.style.opacity=0,900)}const o=JSON.parse(JSON.stringify(S));safeLS.setItem(SAVE,JSON.stringify(o))}catch(e){}}
+function load(){try{const s=safeLS.getItem(SAVE);if(!s)return false;S=JSON.parse(s);if(!S.tiles||S.tiles.length!==W*H)return false;rnd=mulberry((S.seed||1)+S.day);S.lastEra=era();return true}catch(e){return false}}
+function dynCount(){return +(safeLS.getItem('nile-dyn')||0)}
 function doDynasty(){
   if(S.score<2000){toast('تحتاج 2000 نقطة لبدء أسرة جديدة');return}
   showModal('<h2>👑 أسرة جديدة</h2><p>نقاطك '+S.score+'. ابدأ حضارة جديدة تحتفظ بإرث أسرتك: +25% موارد البداية و+1 رماح لكل أسرة. ستفقد التقدم الحالي (احفظه في خانة).</p><button onclick="closeModal();startDynasty()">ابدأ الأسرة '+(dynCount()+2)+'</button><button onclick="closeModal()">إلغاء</button>');
 }
-function startDynasty(){const d=dynCount()+1;localStorage.setItem('nile-dyn',d);const df=S.diff;newGame(0,df);for(const k of ['food','wood','stone','gold'])S.res[k]=Math.floor(S.res[k]*(1+.25*d));S.army.spear+=d;S.dyn=d;hist('بدأت الأسرة '+(d+1));renderAll();save();toast('👑 بدأت الأسرة '+(d+1))}
+function startDynasty(){const d=dynCount()+1;safeLS.setItem('nile-dyn',d);const df=S.diff;newGame(0,df);for(const k of ['food','wood','stone','gold'])S.res[k]=Math.floor(S.res[k]*(1+.25*d));S.army.spear+=d;S.dyn=d;hist('بدأت الأسرة '+(d+1));renderAll();save();toast('👑 بدأت الأسرة '+(d+1))}
 function slotKey(i){return 'nile-civ-slot'+i}
-function slotSave(i){try{localStorage.setItem(slotKey(i),JSON.stringify(S));toast('💾 حُفظت في الخانة '+i)}catch(e){toast('❌ تعذر الحفظ')}}
-function slotLoad(i){const v=localStorage.getItem(slotKey(i));if(!v){toast('الخانة '+i+' فارغة');return}try{const o=JSON.parse(v);if(!o.tiles||o.tiles.length!==W*H)throw 0;S=o;rnd=mulberry((S.seed||1)+S.day);S.lastEra=era();S.speed=S.speed||1;renderAll();toast('📂 تم تحميل الخانة '+i)}catch(e){toast('❌ ملف الحفظ تالف')}}
-function slotInfo(i){const v=localStorage.getItem(slotKey(i));if(!v)return 'فارغة';try{const o=JSON.parse(v);return 'يوم '+o.day+' | '+Math.floor(o.pop)+' نسمة | ⭐'+o.score}catch(e){return 'تالفة'}}
+function slotSave(i){try{safeLS.setItem(slotKey(i),JSON.stringify(S));toast('💾 حُفظت في الخانة '+i)}catch(e){toast('❌ تعذر الحفظ')}}
+function slotLoad(i){const v=safeLS.getItem(slotKey(i));if(!v){toast('الخانة '+i+' فارغة');return}try{const o=JSON.parse(v);if(!o.tiles||o.tiles.length!==W*H)throw 0;S=o;rnd=mulberry((S.seed||1)+S.day);S.lastEra=era();S.speed=S.speed||1;renderAll();toast('📂 تم تحميل الخانة '+i)}catch(e){toast('❌ ملف الحفظ تالف')}}
+function slotInfo(i){const v=safeLS.getItem(slotKey(i));if(!v)return 'فارغة';try{const o=JSON.parse(v);return 'يوم '+o.day+' | '+Math.floor(o.pop)+' نسمة | ⭐'+o.score}catch(e){return 'تالفة'}}
 const $=s=>document.querySelector(s);
 const top$=$('#top'),panel=$('#panel'),tabs=$('#tabs'),cv=$('#cv'),ctx=cv.getContext('2d');
 let tab=null,sel=null,selTile=null;
@@ -1567,7 +1573,7 @@ panel.addEventListener('click',e=>{
   else if(b.dataset.tr){doTribute(b.dataset.tr)}
   else if(b.dataset.m==='help')showTut(0);
   else if(b.dataset.m==='mute'){muted=!muted}
-  else if(b.dataset.m==='music'){musicOn=!musicOn;localStorage.setItem('nile-music',musicOn?1:0)}
+  else if(b.dataset.m==='music'){musicOn=!musicOn;safeLS.setItem('nile-music',musicOn?1:0)}
   else if(b.dataset.m==='fontp'){setFont(1)}
   else if(b.dataset.m==='fontm'){setFont(-1)}
   else if(b.dataset.m==='cname'){const v=prompt('اسم مدينتك (حتى 14 حرفاً):',S.cityName||'');if(v!==null){S.cityName=v.trim().slice(0,14);save();renderTop();toast('🏛️ '+(S.cityName||'بلا اسم'))}}
@@ -1614,7 +1620,7 @@ function coachTick(){
   if(st.ok()){S.coach++;S.coachBase=undefined;coachLast=-2;sfx&&sfx('event');return}
   if(!coachBn){coachBn=document.createElement('div');coachBn.id='coachBn';coachBn.style.cssText='position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 140px);z-index:40;background:#2a1d10ee;color:#fff3d0;border:2px solid #c9a24b;border-radius:12px;padding:8px 12px;font-size:14px;text-align:center;pointer-events:none;box-shadow:0 4px 14px #0008';document.body.appendChild(coachBn);
     coachHi=document.createElement('div');coachHi.style.cssText='position:fixed;z-index:41;border:3px solid #ffd36b;border-radius:10px;pointer-events:none;box-shadow:0 0 14px #ffd36b';document.body.appendChild(coachHi);
-    const sk=document.createElement('button');sk.textContent='تخطي';sk.style.cssText='pointer-events:auto;margin-top:4px;background:#c9a24b;border:0;border-radius:8px;padding:2px 10px;font-family:inherit';sk.onclick=()=>{S.coach=-1;coachBn.remove();coachHi.remove();coachBn=coachHi=null};coachBn.appendChild(document.createElement('div'));coachBn.sk=sk;coachBn.appendChild(sk)}
+    const sk=document.createElement('button');sk.textContent='تخطي';sk.style.cssText='pointer-events:auto;margin-top:4px;background:#c9a24b;border:0;border-radius:8px;padding:2px 10px;font-family:inherit;min-height:44px;min-width:44px';sk.onclick=()=>{S.coach=-1;coachBn.remove();coachHi.remove();coachBn=coachHi=null};coachBn.appendChild(document.createElement('div'));coachBn.sk=sk;coachBn.appendChild(sk)}
   coachBn.style.display='block';coachBn.firstChild.textContent='🎓 الخطوة '+(S.coach+1)+'/'+COACH.length+': '+st.t;
   const q=st.sel();const el=q?document.querySelector(q):null;
   if(el){const r=el.getBoundingClientRect();coachHi.style.display='block';coachHi.style.left=(r.left-3)+'px';coachHi.style.top=(r.top-3)+'px';coachHi.style.width=(r.width+6)+'px';coachHi.style.height=(r.height+6)+'px';coachHi.style.opacity=.55+.45*Math.sin(performance.now()/220)}else coachHi.style.display='none';
@@ -1636,7 +1642,7 @@ const CAMPS=[
  {id:'c5',i:'👑',n:'الفرعون الأعظم',d:'عشرون شهراً لتبني إمبراطورية بأعلى نقاط ممكنة.',limit:600,seed:5505,setup:()=>{},
   tiers:[['نقاط 450',()=>S.score>=450],['نقاط 1000',()=>S.score>=1000],['نقاط 2000',()=>S.score>=2000]]}
 ];
-function campBest(){try{return JSON.parse(localStorage.getItem('nile-camp')||'{}')}catch(e){return {}}}
+function campBest(){try{return JSON.parse(safeLS.getItem('nile-camp')||'{}')}catch(e){return {}}}
 function campStars(){const c=CAMPS.find(x=>x.id===S.camp.id);return c.tiers.filter(t=>t[1]()).length}
 function campChip(){if(!S||!S.camp)return '';return '<span class="r" style="background:#5a3a8a">🎖️ '+(S.camp.done?'انتهت':S.day+'/'+S.camp.limit)+' '+'⭐'.repeat(campStars())+'</span>'}
 function startCamp(id){const c=CAMPS.find(x=>x.id===id);closeModal();newGame(c.seed,1);S.coach=id==='c1'?undefined:-1;c.setup();S.camp={id,limit:c.limit,done:false};S.cityName=c.n;S.seenIntro=true;
@@ -1644,7 +1650,7 @@ function startCamp(id){const c=CAMPS.find(x=>x.id===id);closeModal();newGame(c.s
   save();renderAll();showModal('<h2>'+c.i+' '+c.n+'</h2><p>'+c.d+'</p><p>الحد الزمني: <b>'+c.limit+' يوماً</b></p>'+c.tiers.map((t,i)=>'<div class="small">'+'⭐'.repeat(i+1)+' '+t[0]+'</div>').join('')+'<button onclick="closeModal()">ابدأ المهمة</button>')}
 function showCamp(){const b=campBest();showModal('<h2>🎖️ الحملة</h2><p class="small">اختر مهمة. تبدأ لعبة جديدة (احفظ تقدمك الحالي أولاً).</p>'+CAMPS.map(c=>'<div class="card"><b>'+c.i+' '+c.n+'</b> <span class="small">'+('⭐'.repeat(b[c.id]||0)||'—')+'</span><div class="small">'+c.d+'</div><button onclick="startCamp(\''+c.id+'\')">ابدأ ('+c.limit+' يوم)</button></div>').join('')+'<button onclick="closeModal()">إغلاق</button>')}
 function campCheck(){if(!S.camp||S.camp.done)return;const c=CAMPS.find(x=>x.id===S.camp.id);const st=campStars();
-  if(S.day>=S.camp.limit||st===3){S.camp.done=true;S.camp.stars=st;S.speed=0;const b=campBest();if((b[c.id]||0)<st){b[c.id]=st;localStorage.setItem('nile-camp',JSON.stringify(b))}
+  if(S.day>=S.camp.limit||st===3){S.camp.done=true;S.camp.stars=st;S.speed=0;const b=campBest();if((b[c.id]||0)<st){b[c.id]=st;safeLS.setItem('nile-camp',JSON.stringify(b))}
    sfx&&sfx(st?'event':'alarm');
    showModal('<h2>'+(st?'🏆':'🏚️')+' '+c.n+'</h2><p>'+(st===3?'إنجاز كامل!':st?'أنجزت المهمة.':'لم تحقق الهدف الأول. حاول مرة أخرى.')+'</p><div style="font-size:34px;text-align:center">'+('⭐'.repeat(st)||'—')+'</div>'+c.tiers.map((t,i)=>'<div class="small">'+(t[1]()?'✅':'⬜')+' '+t[0]+'</div>').join('')+'<button onclick="shareCard()">📤 شارك بطاقة النتيجة</button><button onclick="showCamp()">الحملة</button><button onclick="closeModal()">متابعة اللعب</button>')}}
 function makeCard(){const c=document.createElement('canvas');c.width=640;c.height=360;const g=c.getContext('2d');
