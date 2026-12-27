@@ -1,6 +1,6 @@
 // مسودة service worker محلية — دورة تطوير ثانية في حلقة 2026-11-30_0429 (مشتقة من قائمة ملفات المصدر الحقيقي، لم تُختبر بالتشغيل)
 // المشروع: nile-civilization-ar | الكاش: nile-civilization-ar-v3 | CORE من لقطة المصدر الحقيقي (sources/nile-civilization-ar/) فقط
-const CACHE = 'nile-civilization-ar-v5';
+const CACHE = 'nile-civilization-ar-v5-fdee9dd4';
 const PREFIX = 'nile-civilization-ar-';
 function isOwnCache(k) { return k.startsWith(PREFIX) && k !== CACHE; }
 const CORE = ['./', './index.html', './feat.js', './game.js'];
